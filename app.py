@@ -1,4 +1,4 @@
-"""Sistem Pemantauan Harga Pangan Nasional — Ringkasan Eksekutif (WFP Indonesia).
+"""Sistem Pemantauan Harga Pangan Nasional - Ringkasan Eksekutif (WFP Indonesia).
 
 Aplikasi Visualisasi Interaktif · Visualisasi Data Lanjut (CAK7AGB4)
 Pengguna sasaran : Kepala Badan Pangan Nasional
@@ -18,7 +18,7 @@ import streamlit as st
 # Konfigurasi Halaman & Palet Editorial Institusional
 # ---------------------------------------------------------------------------
 st.set_page_config(
-    page_title="Pemantauan Harga Pangan Nasional — Badan Pangan Nasional",
+    page_title="Pemantauan Harga Pangan Nasional - Badan Pangan Nasional",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -277,13 +277,13 @@ st.markdown(
 # ---------------------------------------------------------------------------
 def fmt_rp(val: float | None) -> str:
     if val is None or pd.isna(val):
-        return "—"
+        return "-"
     return f"Rp {val:,.0f}".replace(",", ".")
 
 
 def fmt_pct(val: float | None, signed: bool = True) -> str:
     if val is None or pd.isna(val):
-        return "—"
+        return "-"
     sign = "+" if (signed and val > 0) else ""
     return f"{sign}{val:.1f}%".replace(".", ",")
 
@@ -739,7 +739,7 @@ def build_p2_yoy_bar(yoy_df: pd.DataFrame, selected_prov: str) -> go.Figure:
             ],
             hovertemplate=(
                 "<b>%{customdata[0]}</b><br>"
-                "Tahun lalu: %{customdata[1]} → Kini: %{customdata[2]}<br>"
+                "Tahun lalu: %{customdata[1]} ke Kini: %{customdata[2]}<br>"
                 "Perubahan YoY: %{customdata[3]}<extra></extra>"
             ),
         )
@@ -781,7 +781,7 @@ def build_p3_scatter(
 
     fig = go.Figure()
 
-    # Sorotan kuadran kanan-atas (wilayah mahal & bergejolak — prioritas operasi pasar)
+    # Sorotan kuadran kanan-atas (wilayah mahal & bergejolak - prioritas operasi pasar)
     fig.add_shape(
         type="rect",
         x0=mean_x,
@@ -883,7 +883,7 @@ def build_p3_scatter(
             tickformat=",.0f",
         ),
         yaxis=dict(
-            title="Volatilitas Harga Bulanan — CV (%)",
+            title="Volatilitas Harga Bulanan - CV (%)",
             showgrid=True,
             gridcolor=COLOR_GRID,
             range=[-0.2, y_max + y_pad],
@@ -1074,7 +1074,7 @@ def main() -> None:
     sel_row = prov_agg[prov_agg["admin1"] == selected_prov].iloc[0]
     sel_markets = (
         comm_df[(comm_df["date"] == target_ts) & (comm_df["admin1"] == selected_prov)]
-        .fillna({"admin2": "—"})
+        .fillna({"admin2": "-"})
         .groupby(["market", "admin2"], as_index=False, dropna=False)["price"]
         .mean()
         .sort_values("price", ascending=False)
@@ -1087,16 +1087,16 @@ def main() -> None:
     top_prov_row = prov_agg.iloc[0]
     top_yoy_row = yoy_df.iloc[0] if not yoy_df.empty else None
 
-    # 5. Strip Ringkasan Eksekutif (3 indikator berpembanding — bukan kartu KPI telanjang)
+    # 5. Strip Ringkasan Eksekutif (3 indikator berpembanding - bukan kartu KPI telanjang)
     cls_top = "num-alert" if top_prov_row["diff_pct"] > 0 else "num-calm"
     cls_sel = "num-alert" if sel_row["diff_pct"] > 0 else "num-calm"
-    top_mkt_str = f"Tertinggi: {top_mkt['market']} ({fmt_rp(top_mkt['price'])})" if top_mkt is not None else "—"
+    top_mkt_str = f"Tertinggi: {top_mkt['market']} ({fmt_rp(top_mkt['price'])})" if top_mkt is not None else "-"
 
     if top_yoy_row is not None:
         cls_yoy = "num-alert" if top_yoy_row["yoy_pct"] > 0 else "num-calm"
         yoy_main_html = f"{top_yoy_row['label_prov']} · <span class='{cls_yoy}'>{fmt_pct(top_yoy_row['yoy_pct'])}</span>"
         yoy_detail_html = (
-            f"{fmt_date_short(prev_date)} ({fmt_rp(top_yoy_row['price_prev'])}) → "
+            f"{fmt_date_short(prev_date)} ({fmt_rp(top_yoy_row['price_prev'])}) ke "
             f"{fmt_date_short(target_ts)} ({fmt_rp(top_yoy_row['price_curr'])})"
         )
     else:
@@ -1156,7 +1156,7 @@ def main() -> None:
 
     with col_r:
         with st.container(border=True):
-            rentang_lbl = "13 Bulan Terakhir" if trend_mode == "13 Bulan" else "Tahunan 2020–2026"
+            rentang_lbl = "13 Bulan Terakhir" if trend_mode == "13 Bulan" else "Tahunan 2020-2026"
             st.markdown(
                 f"""
                 <div class="panel-head">
@@ -1177,7 +1177,7 @@ def main() -> None:
                 )
 
             st.markdown(
-                f'<div class="sub-section">Laju Kenaikan Tahunan Tertinggi (YoY · {fmt_date_short(prev_date)} → {fmt_date_short(target_ts)})</div>',
+                f'<div class="sub-section">Laju Kenaikan Tahunan Tertinggi (YoY · {fmt_date_short(prev_date)} ke {fmt_date_short(target_ts)})</div>',
                 unsafe_allow_html=True,
             )
             if not yoy_df.empty:
@@ -1193,9 +1193,9 @@ def main() -> None:
         with st.container(border=True):
             if not vol_df.empty:
                 fig_p3, corr_val = build_p3_scatter(vol_df, selected_prov, target_ts.year, unit_label)
-                corr_txt = f"{corr_val:.2f}".replace(".", ",") if not pd.isna(corr_val) else "—"
+                corr_txt = f"{corr_val:.2f}".replace(".", ",") if not pd.isna(corr_val) else "-"
                 arah = (
-                    "lemah — wilayah mahal tidak otomatis bergejolak"
+                    "lemah - wilayah mahal tidak otomatis bergejolak"
                     if abs(corr_val) < 0.3
                     else ("sedang" if abs(corr_val) < 0.6 else "kuat")
                 ) if not pd.isna(corr_val) else "tidak terhitung"
@@ -1227,7 +1227,7 @@ def main() -> None:
             st.markdown(
                 f"""
                 <div class="panel-head">
-                    <div class="panel-title">Rincian Pasar Prioritas — {title_prov(selected_prov)}</div>
+                    <div class="panel-title">Rincian Pasar Prioritas - {title_prov(selected_prov)}</div>
                     <div class="panel-code">P4 · {n_mkt_above}/{n_mkt_total} &gt; nasional</div>
                 </div>
                 <div class="panel-note">
@@ -1268,8 +1268,8 @@ def main() -> None:
     with st.expander("Metodologi, Normalisasi & Batas Layanan", expanded=False):
         st.markdown(
             f"- **Normalisasi lintas komoditas:** P1 menggunakan **% selisih terhadap rata-rata nasional** sebagai bawaan (dengan opsi `Rp/{unit_label}`), P2 menggunakan **% perubahan tahunan (YoY)**, dan P3 menggunakan **Koefisien Variasi (`CV% = SD / Mean × 100%`)**.\n"
-            f"- **Penanganan data hilang:** Provinsi atau bulan tanpa catatan tidak pernah diganti nol karena akan menurunkan rata-rata nasional secara semu dan mendistorsi volatilitas; pada P2 garis diputus otomatis (`connectgaps=False`).\n"
-            f"- **Batas layanan:** Dashboard ini menyajikan pemantauan harga eceran historis WFP dan sengaja **tidak menetapkan harga pasar / HET atau volume impor** secara otomatis karena data tidak memuat biaya distribusi maupun stok gudang.\n"
+            f"- **Penanganan data hilang:** Provinsi atau bulan tanpa catatan tidak diganti nol agar rata-rata nasional tidak turun palsu dan volatilitas tetap akurat; pada P2 garis diputus (`connectgaps=False`).\n"
+            f"- **Batas layanan:** Dashboard ini memantau harga eceran historis WFP dan tidak menetapkan harga pasar, HET, ataupun volume impor karena data tidak memuat biaya distribusi maupun stok gudang.\n"
             f"- **Sumber data:** [Indonesia - Food Prices (World Food Programme / HDX)](https://data.humdata.org/dataset/wfp-food-prices-for-indonesia)."
         )
 
